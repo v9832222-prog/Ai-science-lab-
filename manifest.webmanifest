@@ -1,0 +1,12 @@
+
+{
+  "name": "AI Science Lab",
+  "short_name": "Science Lab",
+  "description": "Interactive Science Learning Platform",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#101827"
+}
