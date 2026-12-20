@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>AI Science Lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#f1f5f9;font-family:Arial,sans-serif}
+header{padding:22px 18px;background:linear-gradient(135deg,#123c68,#172554)}
+header h1{margin:0;font-size:25px}
+header p{color:#cbd5e1;margin-bottom:0}
+nav{display:flex;overflow-x:auto;background:#111c2e;position:sticky;top:0;z-index:2}
+nav button{background:none;border:0;color:#cbd5e1;padding:15px 17px;white-space:nowrap;font-size:14px}
+nav button.active{color:#60a5fa;border-bottom:3px solid #60a5fa}
+main{padding:17px;max-width:850px;margin:auto}
+h2{font-size:22px}
+.hero{background:linear-gradient(135deg,#1d4ed8,#6d28d9);padding:22px;border-radius:18px;margin:12px 0}
+.hero h2{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#172438;border:1px solid #293b54;border-radius:15px;padding:17px;margin:10px 0}
+.card h3{margin:5px 0 10px}
+.emoji{font-size:30px}
+button,.action{cursor:pointer}
+.action{background:#2563eb;color:white;border:0;padding:12px 16px;border-radius:10px;margin:5px 3px}
+.secondary{background:#334155}
+input,textarea,select{width:100%;padding:13px;margin:8px 0;background:#172438;color:white;border:1px solid #475569;border-radius:9px;font-size:15px}
+textarea{min-height:110px}
+.page{display:none}
+.page.active{display:block}
+.answer{display:block;width:100%;text-align:left;margin:9px 0;padding:13px;background:#24364d;color:white;border:1px solid #40536b;border-radius:9px}
+.answer:hover{background:#1d4ed8}
+.small{color:#94a3b8;font-size:13px}
+footer{text-align:center;padding:25px;color:#94a3b8}
+#result{font-weight:bold;margin:12px 0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>🔬 AI SCIENCE LAB</h1>
+<p>Explore Science • Learn • Discover • Grow</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">Home</button>
+<button onclick="showPage('learn',this)">Learn</button>
+<button onclick="showPage('quiz',this)">Quiz</button>
+<button onclick="showPage('formula',this)">Formulas</button>
+<button onclick="showPage('notes',this)">My Notes</button>
+<button onclick="showPage('assistant',this)">AI Assistant</button>
+</nav>
+
+<main>
+<section id="home" class="page active">
+<div class="hero">
+<h2>Welcome to Science Lab 🚀</h2>
+<p>Your learning journey starts here. Discover the amazing world of science!</p>
+<button class="action" onclick="showPage('learn')">Start Learning</button>
+</div>
+<h2>Explore Subjects</h2>
+<div class="grid">
+<div class="card"><div class="emoji">⚡</div><h3>Physics</h3><p class="small">Energy, motion and electricity.</p><button class="action" onclick="openSubject('Physics')">Explore</button></div>
+<div class="card"><div class="emoji">🧪</div><h3>Chemistry</h3><p class="small">Atoms, reactions and elements.</p><button class="action" onclick="openSubject('Chemistry')">Explore</button></div>
+<div class="card"><div class="emoji">🧬</div><h3>Biology</h3><p class="small">Life, cells and nature.</p><button class="action" onclick="openSubject('Biology')">Explore</button></div>
+</div>
+<div class="card"><h3>📚 Your Study Space</h3><p>Practice quizzes, save notes and explore formulas.</p></div>
+</section>
+
+<section id="learn" class="page">
+<h2>📚 Science Learning</h2>
+<div id="subjectContent">
+<div class="card"><h3>Choose a subject</h3>
+<button class="action" onclick="openSubject('Physics')">⚡ Physics</button>
+<button class="action" onclick="openSubject('Chemistry')">🧪 Chemistry</button>
+<button class="action" onclick="openSubject('Biology')">🧬 Biology</button>
+</div></div>
+</section>
+
+<section id="quiz" class="page">
+<h2>🧠 Science Quiz</h2>
+<div class="card">
+<p id="question">Loading question...</p>
+<div id="answers"></div>
+<p id="result"></p>
+<p id="score">Score: 0</p>
+<button class="action" onclick="nextQuestion()">Next Question</button>
+</div>
+</section>
+
+<section id="formula" class="page">
+<h2>📐 Formula Bank</h2>
+<input id="search" placeholder="Search formulas..." oninput="searchFormulas()">
+<div id="formulaList"></div>
+</section>
+
+<section id="notes" class="page">
+<h2>📝 My Notes</h2>
+<textarea id="noteInput" placeholder="Write your science notes here..."></textarea>
+<button class="action" onclick="saveNote()">Save Note</button>
+<div id="savedNotes"></div>
+</section>
+
+<section id="assistant" class="page">
+<h2>🤖 Study Assistant</h2>
+<div class="card">
+<p>Hello student! Ask a basic science question.</p>
+<p class="small">This first version uses a built-in study helper. It is not connected to a live AI service yet.</p>
+<input id="ask" placeholder="Ask a science question...">
+<button class="action" onclick="askAssistant()">Ask</button>
+<div id="reply"></div>
+</div>
+</section>
+</main>
+<footer>AI Science Lab • Learn Something New Every Day 🌍</footer>
+
+<script>
+function showPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+else document.querySelectorAll('nav button').forEach(b=>{if(b.textContent==='Learn'&&id==='learn')b.classList.add('active')});
+}
+const subjects={
+Physics:[
+['Motion','Motion is the change in position of an object with time.'],
+['Force','Force is a push or pull. SI unit: Newton (N).'],
+['Electric Current','Electric current is the rate of flow of electric charge.'],
+['Ohm’s Law','At constant temperature, V = IR.']
+],
+Chemistry:[
+['Atom','An atom is the smallest unit of an element that retains its chemical properties.'],
+['Molecule','A molecule consists of two or more atoms chemically bonded.'],
+['Acid','An acid produces H+ ions in aqueous solution.'],
+['Periodic Table','Elements are arranged by increasing atomic number.']
+],
+Biology:[
+['Cell','The cell is the basic structural and functional unit of life.'],
+['Nucleus','The nucleus contains genetic material and controls many cell activities.'],
+['Photosynthesis','Green plants use light energy to make food from carbon dioxide and water.'],
+['DNA','DNA carries hereditary information in living organisms.']
+]};
+function openSubject(name){
+showPage('learn');
+let html='<h2>'+name+'</h2>';
+subjects[name].forEach(s=>html+='<div class="card"><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div>');
+document.getElementById('subjectContent').innerHTML=html;
+}
+const formulas=[
+['Speed','v = distance / time'],
+['Acceleration','a = (v - u) / t'],
+['Force','F = ma'],
+['Newton’s second law','F = ma'],
+['Work','W = F × s'],
+['Power','P = W / t'],
+['Ohm’s law','V = IR'],
+['Electric power','P = VI'],
+['Kinetic energy','KE = ½mv²'],
+['Potential energy','PE = mgh'],
+['Density','ρ = mass / volume'],
+['Mole','n = given mass / molar mass'],
+['Molarity','M = moles of solute / volume in litres'],
+['Photosynthesis','6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂']
+];
+function displayFormulas(list){
+document.getElementById('formulaList').innerHTML=list.map(f=>'<div class="card"><b>'+f[0]+'</b><p>'+f[1]+'</p></div>').join('');
+}
+function searchFormulas(){
+let q=document.getElementById('search').value.toLowerCase();
+displayFormulas(formulas.filter(f=>f.join(' ').toLowerCase().includes(q)));
+}
+displayFormulas(formulas);
+
+let notes=JSON.parse(localStorage.getItem('scienceNotes')||'[]');
+function renderNotes(){
+document.getElementById('savedNotes').innerHTML=notes.map((n,i)=>'<div class="card"><p>'+escapeHTML(n)+'</p><button class="action secondary" onclick="deleteNote('+i+')">Delete</button></div>').join('');
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function saveNote(){
+let n=document.getElementById('noteInput').value.trim();
+if(!n)return alert('Write a note first.');
+notes.push(n);localStorage.setItem('scienceNotes',JSON.stringify(notes));
+document.getElementById('noteInput').value='';renderNotes();
+}
+function deleteNote(i){notes.splice(i,1);localStorage.setItem('scienceNotes',JSON.stringify(notes));renderNotes();}
+renderNotes();
+
+const questions=[
+{q:'What is the SI unit of force?',a:['Joule','Newton','Watt','Pascal'],c:1},
+{q:'Which gas do plants absorb during photosynthesis?',a:['Oxygen','Nitrogen','Carbon dioxide','Hydrogen'],c:2},
+{q:'What is the chemical symbol of water?',a:['CO₂','H₂O','O₂','NaCl'],c:1},
+{q:'Which part is called the powerhouse of the cell?',a:['Nucleus','Ribosome','Mitochondria','Cell wall'],c:2},
+{q:'What is the SI unit of electric current?',a:['Volt','Ampere','Ohm','Watt'],c:1}
+];
+let qi=0,points=0,answered=false;
+function loadQuestion(){
+let q=questions[qi];
+document.getElementById('question').textContent=(qi+1)+'. '+q.q;
+document.getElementById('result').textContent='';
+document.getElementById('answers').innerHTML=q.a.map((a,i)=>'<button class="answer" onclick="checkAnswer('+i+')">'+a+'</button>').join('');
+document.getElementById('score').textContent='Score: '+points;
+answered=false;
+}
+function checkAnswer(i){
+if(answered)return;answered=true;
+let correct=questions[qi].c;
+document.getElementById('result').textContent=i===correct?'✅ Correct answer!':'❌ Not quite. Correct answer: '+questions[qi].a[correct];
+if(i===correct)points++;
+document.getElementById('score').textContent='Score: '+points;
+}
+function nextQuestion(){qi=(qi+1)%questions.length;loadQuestion();}
+loadQuestion();
+
+function askAssistant(){
+let q=document.getElementById('ask').value.toLowerCase().trim();
+let answer='Try asking about atoms, cells, force, motion, photosynthesis or electricity.';
+if(q.includes('atom'))answer='An atom is the smallest unit of an element that retains its chemical properties.';
+else if(q.includes('force'))answer='Force is a push or pull. Its SI unit is Newton (N).';
+else if(q.includes('cell'))answer='A cell is the basic structural and functional unit of life.';
+else if(q.includes('photosynthesis'))answer='Photosynthesis is the process by which green plants use light energy to prepare food.';
+else if(q.includes('ohm')||q.includes('current'))answer='Ohm’s law: V = IR, where V is voltage, I is current and R is resistance.';
+else if(q.includes('motion')||q.includes('speed'))answer='Speed is distance travelled per unit time. Speed = distance / time.';
+else if(q.includes('water'))answer='The chemical formula of water is H₂O.';
+document.getElementById('reply').innerHTML='<div class="card">'+answer+'</div>';
+}
+</script>
+</body>
+</html>
