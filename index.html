@@ -1,7 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<link rel="manifest" href="./manifest.webmanifest"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
@@ -227,5 +227,13 @@ else if(q.includes('water'))answer='The chemical formula of water is H₂O.';
 document.getElementById('reply').innerHTML='<div class="card">'+answer+'</div>';
 }
 </script>
-</body>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("Offline mode ready"))
+      .catch((error) => console.log(error));
+  });
+}
+</script></body>
 </html>
